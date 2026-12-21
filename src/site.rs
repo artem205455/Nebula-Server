@@ -415,9 +415,7 @@ fn row_for_release(component: &str, release: &Release) -> String {
         .unwrap_or_else(|| "date not published".to_string());
     let mut links = String::new();
     if component == "installer" {
-        links.push_str(&format!(
-            r#"<a href="/installer/stable/installer-info.json">installer-info.json</a>"#
-        ));
+        links.push_str(r#"<a href="/installer/stable/installer-info.json">installer-info.json</a>"#);
     } else {
         let manifest = if component == "launcher" {
             "/launcher/stable/launcher-manifest.json"

@@ -304,8 +304,9 @@ async fn installer_info(State(state): State<AppState>) -> Result<Json<Value>, Ap
 /// The first digest in a sha256sum style file: "<digest>  <file>".
 fn parse_checksum(text: &str) -> Option<String> {
     for line in text.lines() {
-        let mut fields = line.split_whitespace();
-        let digest = fields.next()?;
+        let Some(digest) = line.split_whitespace().next() else {
+            continue;
+        };
         if digest.len() == 64 && digest.chars().all(|c| c.is_ascii_hexdigit()) {
             return Some(digest.to_ascii_lowercase());
         }

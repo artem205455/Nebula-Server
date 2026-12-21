@@ -433,6 +433,7 @@ async fn installer_info_is_built_from_pinned_release_assets() {
         "https://installer.nebula.xyz.ci/installer/stable/NebulaInstaller.exe.sha256"
     );
     assert_eq!(json["size"], INSTALLER_EXE.len() as u64);
+    assert_eq!(json["sha256"], "ab".repeat(32));
     assert_eq!(json["notes"], "Nebula Installer 1.2.3");
 }
 
