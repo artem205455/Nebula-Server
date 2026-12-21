@@ -142,11 +142,22 @@ async fn health(State(state): State<AppState>) -> Json<Value> {
 /// The route index. It names public addresses and nothing of the GitHub
 /// repositories behind them, which are an operator's detail.
 async fn index(State(state): State<AppState>) -> Json<Value> {
-    let c = &state.config;
+    let config = &state.config;
+    let mut distribution = Vec::new();
+    for component in &config.components {
+        distribution.push(json!({
+            "method": "GET",
+            "path": (format!("/{}/stable/{{asset}}", component.id)),
+        }));
+    }
+    distribution.push(json!({
+        "method": "GET",
+        "path": "/installer/stable/installer-info.json",
+    }));
     Json(json!({
         "name": "nebula-server",
         "version": env!("CARGO_PKG_VERSION"),
-        "site": c.site_url,
+        "site": config.site_url,
         "api": {
             "version": "v1",
             "endpoints": [
@@ -158,10 +169,7 @@ async fn index(State(state): State<AppState>) -> Json<Value> {
                 {"method": "GET", "path": "/api/v1/stats"},
             ],
         },
-        "distribution": [
-            {"method": "GET", "path": (format!("/{}/stable/{{asset}}", component.id))},
-            {"method": "GET", "path": "/installer/stable/installer-info.json"},
-        ],
+        "distribution": distribution,
     }))
 }
 
