@@ -35,7 +35,7 @@ counts. No token, repository name or GitHub address is returned to a client.
 | `/launcher/stable/launcher-manifest.json` | Signed launcher manifest, served byte for byte |
 | `/launcher/stable/nebula-launcher-{version}.zip` | Launcher package named by its manifest |
 | `/client/stable/client-manifest.json` | Signed client manifest, served byte for byte |
-| `/client/stable/NebulaClient.steinmod` | Nebula Client Stein mod |
+| `/client/stable/NebulaClient.steinmod` | Nebula Client Stein mod, embedded in the Stein runtime by the launcher |
 
 Only those asset names are published. Package requests preserve `Range` and
 pass `Content-Length`, `Content-Range` and the content type back unchanged.
