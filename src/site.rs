@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::extract::State;
-use axum::http::{header, Response};
-use axum::response::Html;
+use axum::http::header;
+use axum::response::{Html, Response};
 
 use crate::api::AppState;
 use crate::github::Release;
