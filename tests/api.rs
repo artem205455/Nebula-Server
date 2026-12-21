@@ -292,7 +292,7 @@ fn body_json(bytes: &[u8]) -> Value {
     serde_json::from_slice(bytes).expect("the body is JSON")
 }
 
-fn header<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
+fn header_str<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
     headers
         .get(name)
         .and_then(|value| value.to_str().ok())
@@ -442,19 +442,19 @@ async fn distribution_streams_bytes_and_preserves_range_headers() {
     let (app, mock) = setup().await;
     let (status, headers, body) = get(&app, "/launcher/stable/launcher-manifest.json").await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, LAUNCHER_MANIFEST);
-    assert_eq!(header(&headers, CONTENT_TYPE), "application/json; charset=utf-8");
+    assert_eq!(body.as_slice(), LAUNCHER_MANIFEST);
+    assert_eq!(header_str(&headers, CONTENT_TYPE.as_str()), "application/json; charset=utf-8");
     assert_eq!(
-        header(&headers, CONTENT_LENGTH).to_string(),
+        header_str(&headers, CONTENT_LENGTH.as_str()).to_string(),
         LAUNCHER_MANIFEST.len().to_string()
     );
-    assert_eq!(header(&headers, "accept-ranges"), "bytes");
+    assert_eq!(header_str(&headers, "accept-ranges"), "bytes");
 
     let (status, headers, body) = get(&app, "/client/stable/NebulaClient.steinmod").await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, CLIENT_MOD);
+    assert_eq!(body.as_slice(), CLIENT_MOD);
     assert_eq!(
-        header(&headers, CONTENT_LENGTH).to_string(),
+        header_str(&headers, CONTENT_LENGTH.as_str()).to_string(),
         CLIENT_MOD.len().to_string()
     );
 
@@ -465,10 +465,10 @@ async fn distribution_streams_bytes_and_preserves_range_headers() {
     )
     .await;
     assert_eq!(status, StatusCode::PARTIAL_CONTENT);
-    assert_eq!(body, &CLIENT_MOD[1..=4]);
-    assert_eq!(header(&headers, CONTENT_LENGTH), "4");
+    assert_eq!(body.as_slice(), &CLIENT_MOD[1..=4]);
+    assert_eq!(header_str(&headers, CONTENT_LENGTH.as_str()), "4");
     assert_eq!(
-        header(&headers, CONTENT_RANGE).to_string(),
+        header_str(&headers, CONTENT_RANGE.as_str()).to_string(),
         format!("bytes 1-4/{}", CLIENT_MOD.len())
     );
 
@@ -490,7 +490,7 @@ async fn website_pages_and_styles_are_served() {
     let (app, _mock) = setup().await;
     let (status, headers, body) = get(&app, "/").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(header(&headers, CONTENT_TYPE).starts_with("text/html"));
+    assert!(header_str(&headers, CONTENT_TYPE.as_str()).starts_with("text/html"));
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("One installer."));
     assert!(html.contains("mods/NebulaClient.steinmod"));
@@ -514,22 +514,22 @@ async fn website_pages_and_styles_are_served() {
 
     let (status, headers, body) = get(&app, "/status").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(header(&headers, CONTENT_TYPE).starts_with("text/html"));
+    assert!(header_str(&headers, CONTENT_TYPE.as_str()).starts_with("text/html"));
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("href=\"/healthz\""));
     assert!(html.contains("https://installer.nebula.xyz.ci"));
 
     let (status, headers, body) = get(&app, "/assets/style.css").await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(header(&headers, CONTENT_TYPE), "text/css; charset=utf-8");
-    assert!(header(&headers, "x-content-type-options") == "nosniff");
+    assert_eq!(header_str(&headers, CONTENT_TYPE.as_str()), "text/css; charset=utf-8");
+    assert!(header_str(&headers, "x-content-type-options") == "nosniff");
     let css = String::from_utf8(body).unwrap();
     assert!(css.contains("prefers-reduced-motion"));
     assert!(css.contains("--accent: #4fb3ff"));
 
     let (status, headers, body) = get(&app, "/assets/site.js").await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(header(&headers, CONTENT_TYPE), "text/javascript; charset=utf-8");
+    assert_eq!(header_str(&headers, CONTENT_TYPE.as_str()), "text/javascript; charset=utf-8");
     assert!(String::from_utf8(body).unwrap().contains("navigator.clipboard"));
 }
 
