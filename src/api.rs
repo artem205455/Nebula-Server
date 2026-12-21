@@ -66,8 +66,8 @@ fn asset_view(config: &Config, component: &Component, asset: &Asset) -> Option<V
     Some(json!({
         "name": asset.name,
         "size": asset.size,
-        "url": config.asset_url(component, &asset.name),
-        "downloadCount": asset.download_count.unwrap_or(0),
+        "url": (config.asset_url(component, &asset.name)),
+        "downloadCount": (asset.download_count.unwrap_or(0)),
     }))
 }
 
@@ -84,7 +84,7 @@ fn manifest_view(config: &Config, component: &Component, release: &Release) -> V
         if release.assets.iter().any(|asset| asset.name == name) {
             return json!({
                 "name": name,
-                "url": config.asset_url(component, name),
+                "url": (config.asset_url(component, name)),
                 "synthesized": false,
             });
         }
@@ -92,7 +92,7 @@ fn manifest_view(config: &Config, component: &Component, release: &Release) -> V
     }
     json!({
         "name": "installer-info.json",
-        "url": format!("{}/installer/stable/installer-info.json", config.public_base_url),
+        "url": (format!("{}/installer/stable/installer-info.json", config.public_base_url)),
         "synthesized": true,
     })
 }
@@ -103,8 +103,8 @@ fn release_view(config: &Config, component: &Component, release: &Release) -> Va
         "tag": release.tag_name,
         "name": release.name,
         "publishedAt": release.published_at,
-        "assets": assets_view(config, component, release),
-        "manifest": manifest_view(config, component, release),
+        "assets": (assets_view(config, component, release)),
+        "manifest": (manifest_view(config, component, release)),
     })
 }
 
@@ -135,7 +135,7 @@ async fn health(State(state): State<AppState>) -> Json<Value> {
         "version": env!("CARGO_PKG_VERSION"),
         "publicBaseUrl": state.config.public_base_url,
         "siteUrl": state.config.site_url,
-        "components": state.config.components.iter().map(|c| c.id).collect::<Vec<_>>(),
+        "components": (state.config.components.iter().map(|c| c.id).collect::<Vec<_>>()),
     }))
 }
 
@@ -159,7 +159,7 @@ async fn index(State(state): State<AppState>) -> Json<Value> {
             ],
         },
         "distribution": [
-            {"method": "GET", "path": format!("/{}/stable/{{asset}}", component.id)},
+            {"method": "GET", "path": (format!("/{}/stable/{{asset}}", component.id))},
             {"method": "GET", "path": "/installer/stable/installer-info.json"},
         ],
     }))
@@ -285,10 +285,11 @@ async fn installer_info(State(state): State<AppState>) -> Result<Json<Value>, Ap
         "name": "Nebula Installer",
         "version": state.config.installer_version,
         "channel": "stable",
-        "url": state.config.asset_url(component, &executable.name),
-        "checksumUrl": state.config.asset_url(component, &checksum.name),
+        "url": (state.config.asset_url(component, &executable.name)),
+        "checksumUrl": (state.config.asset_url(component, &checksum.name)),
         "size": executable.size,
-        "notes": format!("Nebula Installer {}", state.config.installer_version),
+        "sha256": digest,
+        "notes": (format!("Nebula Installer {}", state.config.installer_version)),
     })))
 }
 

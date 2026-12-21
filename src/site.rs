@@ -196,8 +196,8 @@ fn page(title: &str, active: &str, body: &str) -> String {
             nav.push_str(&format!(r#"<a class="nav-link" href="{href}">{label}</a>"#));
         }
     }
-    PAGE.replace("{{title}}", &escape_html(title))
-        .replace("{{nav}}", &nav)
+    PAGE.replace("{{title}}", escape_html(title).as_str())
+        .replace("{{nav}}", nav.as_str())
         .replace("{{body}}", body)
 }
 

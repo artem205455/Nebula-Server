@@ -37,8 +37,8 @@ fn asset(base: &str, name: &str, bytes: &[u8], downloads: u64) -> Value {
     json!({
         "name": name,
         "size": bytes.len(),
-        "url": format!("{base}/api-assets/{name}"),
-        "browser_download_url": format!("{base}/api-assets/{name}"),
+        "url": (format!("{base}/api-assets/{name}")),
+        "browser_download_url": (format!("{base}/api-assets/{name}")),
         "download_count": downloads,
     })
 }
