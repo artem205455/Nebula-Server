@@ -256,7 +256,7 @@ async fn setup() -> (Router, MockState) {
     (router(AppState::new(config)), mock)
 }
 
-async fn get(app: &Router, uri: &str) -> (StatusCode, HeaderMap, Vec<u8>) {
+async fn request_get(app: &Router, uri: &str) -> (StatusCode, HeaderMap, Vec<u8>) {
     let response = app
         .clone()
         .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
@@ -302,7 +302,7 @@ fn header_str<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
 #[tokio::test]
 async fn health_and_route_index_do_not_leak_configuration() {
     let (app, mock) = setup().await;
-    let (status, _, body) = get(&app, "/healthz").await;
+    let (status, _, body) = request_get(&app, "/healthz").await;
     assert_eq!(status, StatusCode::OK);
     let text = String::from_utf8(body.clone()).unwrap();
     assert!(!text.contains(TOKEN));
@@ -312,7 +312,7 @@ async fn health_and_route_index_do_not_leak_configuration() {
     assert_eq!(json["service"], "nebula-server");
     assert_eq!(json["components"], json!(["launcher", "client", "installer"]));
 
-    let (status, _, body) = get(&app, "/api").await;
+    let (status, _, body) = request_get(&app, "/api").await;
     assert_eq!(status, StatusCode::OK);
     let text = String::from_utf8(body.clone()).unwrap();
     assert!(!text.contains(TOKEN));
@@ -329,7 +329,7 @@ async fn health_and_route_index_do_not_leak_configuration() {
 #[tokio::test]
 async fn components_expose_allowed_assets_only() {
     let (app, mock) = setup().await;
-    let (status, _, body) = get(&app, "/api/v1/components").await;
+    let (status, _, body) = request_get(&app, "/api/v1/components").await;
     assert_eq!(status, StatusCode::OK);
     let text = String::from_utf8(body.clone()).unwrap();
     assert!(!text.contains(TOKEN));
@@ -380,15 +380,15 @@ async fn components_expose_allowed_assets_only() {
         "https://installer.nebula.xyz.ci/installer/stable/installer-info.json"
     );
 
-    let (status, _, body) = get(&app, "/api/v1/components/client").await;
+    let (status, _, body) = request_get(&app, "/api/v1/components/client").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body_json(&body)["component"], "client");
 
-    let (status, _, body) = get(&app, "/api/v1/components/unknown").await;
+    let (status, _, body) = request_get(&app, "/api/v1/components/unknown").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body_json(&body)["error"], "unknown_component");
 
-    let (status, _, body) = get(&app, "/api/v1/components/client/releases").await;
+    let (status, _, body) = request_get(&app, "/api/v1/components/client/releases").await;
     assert_eq!(status, StatusCode::OK);
     let json = body_json(&body);
     assert_eq!(json["releases"][0]["tag"], "client-stable");
@@ -402,7 +402,7 @@ async fn components_expose_allowed_assets_only() {
 #[tokio::test]
 async fn stats_count_only_published_assets() {
     let (app, _mock) = setup().await;
-    let (status, _, body) = get(&app, "/api/v1/stats").await;
+    let (status, _, body) = request_get(&app, "/api/v1/stats").await;
     assert_eq!(status, StatusCode::OK);
     let json = body_json(&body);
     assert_eq!(json["totalDownloads"], 68);
@@ -418,7 +418,7 @@ async fn stats_count_only_published_assets() {
 #[tokio::test]
 async fn installer_info_is_built_from_pinned_release_assets() {
     let (app, _mock) = setup().await;
-    let (status, _, body) = get(&app, "/installer/stable/installer-info.json").await;
+    let (status, _, body) = request_get(&app, "/installer/stable/installer-info.json").await;
     assert_eq!(status, StatusCode::OK);
     let json = body_json(&body);
     assert_eq!(json["name"], "Nebula Installer");
@@ -440,7 +440,7 @@ async fn installer_info_is_built_from_pinned_release_assets() {
 #[tokio::test]
 async fn distribution_streams_bytes_and_preserves_range_headers() {
     let (app, mock) = setup().await;
-    let (status, headers, body) = get(&app, "/launcher/stable/launcher-manifest.json").await;
+    let (status, headers, body) = request_get(&app, "/launcher/stable/launcher-manifest.json").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body.as_slice(), LAUNCHER_MANIFEST);
     assert_eq!(header_str(&headers, CONTENT_TYPE.as_str()), "application/json; charset=utf-8");
@@ -450,7 +450,7 @@ async fn distribution_streams_bytes_and_preserves_range_headers() {
     );
     assert_eq!(header_str(&headers, "accept-ranges"), "bytes");
 
-    let (status, headers, body) = get(&app, "/client/stable/NebulaClient.steinmod").await;
+    let (status, headers, body) = request_get(&app, "/client/stable/NebulaClient.steinmod").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body.as_slice(), CLIENT_MOD);
     assert_eq!(
@@ -472,11 +472,11 @@ async fn distribution_streams_bytes_and_preserves_range_headers() {
         format!("bytes 1-4/{}", CLIENT_MOD.len())
     );
 
-    let (status, _, body) = get(&app, "/launcher/stable/notes.txt").await;
+    let (status, _, body) = request_get(&app, "/launcher/stable/notes.txt").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body_json(&body)["error"], "asset_not_found");
 
-    let (status, _, body) = get(&app, "/unknown/stable/launcher-manifest.json").await;
+    let (status, _, body) = request_get(&app, "/unknown/stable/launcher-manifest.json").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body_json(&body)["error"], "unknown_component");
 
@@ -488,7 +488,7 @@ async fn distribution_streams_bytes_and_preserves_range_headers() {
 #[tokio::test]
 async fn website_pages_and_styles_are_served() {
     let (app, _mock) = setup().await;
-    let (status, headers, body) = get(&app, "/").await;
+    let (status, headers, body) = request_get(&app, "/").await;
     assert_eq!(status, StatusCode::OK);
     assert!(header_str(&headers, CONTENT_TYPE.as_str()).starts_with("text/html"));
     let html = String::from_utf8(body).unwrap();
@@ -497,7 +497,7 @@ async fn website_pages_and_styles_are_served() {
     assert!(html.contains("Stein Loader"));
     assert!(html.contains("href=\"/download\""));
 
-    let (status, _, body) = get(&app, "/download").await;
+    let (status, _, body) = request_get(&app, "/download").await;
     assert_eq!(status, StatusCode::OK);
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("/installer/stable/NebulaInstaller.exe"));
@@ -505,21 +505,21 @@ async fn website_pages_and_styles_are_served() {
     assert!(html.contains("/launcher/stable/launcher-manifest.json"));
     assert!(html.contains("Windows 10 x86 is not supported"));
 
-    let (status, _, body) = get(&app, "/docs").await;
+    let (status, _, body) = request_get(&app, "/docs").await;
     assert_eq!(status, StatusCode::OK);
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("/api/v1/components"));
     assert!(html.contains("versions/1.8.9-SteinLoader/"));
     assert!(html.contains("Range"));
 
-    let (status, headers, body) = get(&app, "/status").await;
+    let (status, headers, body) = request_get(&app, "/status").await;
     assert_eq!(status, StatusCode::OK);
     assert!(header_str(&headers, CONTENT_TYPE.as_str()).starts_with("text/html"));
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("href=\"/healthz\""));
     assert!(html.contains("https://installer.nebula.xyz.ci"));
 
-    let (status, headers, body) = get(&app, "/assets/style.css").await;
+    let (status, headers, body) = request_get(&app, "/assets/style.css").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(header_str(&headers, CONTENT_TYPE.as_str()), "text/css; charset=utf-8");
     assert!(header_str(&headers, "x-content-type-options") == "nosniff");
@@ -527,7 +527,7 @@ async fn website_pages_and_styles_are_served() {
     assert!(css.contains("prefers-reduced-motion"));
     assert!(css.contains("--accent: #4fb3ff"));
 
-    let (status, headers, body) = get(&app, "/assets/site.js").await;
+    let (status, headers, body) = request_get(&app, "/assets/site.js").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(header_str(&headers, CONTENT_TYPE.as_str()), "text/javascript; charset=utf-8");
     assert!(String::from_utf8(body).unwrap().contains("navigator.clipboard"));
@@ -536,7 +536,7 @@ async fn website_pages_and_styles_are_served() {
 #[tokio::test]
 async fn versions_page_lists_releases_and_escapes_tags() {
     let (app, _mock) = setup().await;
-    let (status, _, body) = get(&app, "/versions").await;
+    let (status, _, body) = request_get(&app, "/versions").await;
     assert_eq!(status, StatusCode::OK);
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("launcher-stable"));
@@ -551,17 +551,17 @@ async fn versions_page_lists_releases_and_escapes_tags() {
 async fn upstream_failures_are_json_and_do_not_break_the_versions_page() {
     let (app, mock) = setup().await;
     mock.fail.store(true, Ordering::SeqCst);
-    let (status, _, body) = get(&app, "/api/v1/components").await;
+    let (status, _, body) = request_get(&app, "/api/v1/components").await;
     assert_eq!(status, StatusCode::BAD_GATEWAY);
     let json = body_json(&body);
     assert_eq!(json["error"], "github_unavailable");
     assert!(!String::from_utf8(body).unwrap().contains(TOKEN));
 
-    let (status, _, body) = get(&app, "/launcher/stable/launcher-manifest.json").await;
+    let (status, _, body) = request_get(&app, "/launcher/stable/launcher-manifest.json").await;
     assert_eq!(status, StatusCode::BAD_GATEWAY);
     assert_eq!(body_json(&body)["error"], "github_unavailable");
 
-    let (status, _, body) = get(&app, "/versions").await;
+    let (status, _, body) = request_get(&app, "/versions").await;
     assert_eq!(status, StatusCode::OK);
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("could not be read from GitHub right now"));
@@ -569,6 +569,6 @@ async fn upstream_failures_are_json_and_do_not_break_the_versions_page() {
     assert!(!html.contains(TOKEN));
 
     mock.fail.store(false, Ordering::SeqCst);
-    let (status, _, _) = get(&app, "/api/v1/health").await;
+    let (status, _, _) = request_get(&app, "/api/v1/health").await;
     assert_eq!(status, StatusCode::OK);
 }
