@@ -6,7 +6,7 @@ use axum::response::Html;
 use crate::api::AppState;
 use crate::github::Release;
 
-const PAGE: &str = r#"<!doctype html>
+const PAGE: &str = r##"<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -32,7 +32,7 @@ const PAGE: &str = r#"<!doctype html>
   </footer>
 </body>
 </html>
-"#;
+"##;
 
 const STYLE: &str = r#":root {
   --bg: #0b1015;
