@@ -1,0 +1,17 @@
+[package]
+name = "nebula-server"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Distribution API and website for Nebula Launcher, Nebula Installer and Nebula Client."
+
+[dependencies]
+axum = "0.8"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
