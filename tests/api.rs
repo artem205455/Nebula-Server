@@ -572,3 +572,26 @@ async fn upstream_failures_are_json_and_do_not_break_the_versions_page() {
     let (status, _, _) = request_get(&app, "/api/v1/health").await;
     assert_eq!(status, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn unknown_routes_refuse_in_their_own_shape() {
+    let (app, _mock) = setup().await;
+
+    // An API path is JSON with the error code every other refusal carries.
+    let (status, headers, body) = request_get(&app, "/api/v1/nothing").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(header_str(&headers, CONTENT_TYPE.as_str()).starts_with("application/json"));
+    let json = body_json(&body);
+    assert_eq!(json["error"], "not_found");
+    assert!(json["message"].as_str().unwrap().contains("/api/v1/nothing"));
+
+    // A browser route is the site's shell with its navigation and a way back.
+    let (status, headers, body) = request_get(&app, "/missing/page").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(header_str(&headers, CONTENT_TYPE.as_str()).starts_with("text/html"));
+    let html = String::from_utf8(body).unwrap();
+    assert!(html.contains("Page not found"));
+    assert!(html.contains("/missing/page"));
+    assert!(html.contains("href=\"/download\""));
+    assert!(html.contains("Skip to content"));
+}

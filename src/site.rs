@@ -1,7 +1,9 @@
 use axum::body::Body;
-use axum::extract::State;
-use axum::http::header;
-use axum::response::{Html, Response};
+use axum::extract::{OriginalUri, State};
+use axum::http::{header, StatusCode};
+use axum::response::{Html, IntoResponse, Response};
+use axum::Json;
+use serde_json::json;
 
 use crate::api::AppState;
 use crate::github::Release;
@@ -221,6 +223,39 @@ pub async fn style() -> Response {
 
 pub async fn script() -> Response {
     asset("text/javascript; charset=utf-8", SCRIPT)
+}
+
+/// The answer for an address that is not one of the pages. A browser route is
+/// the site's own shell with its navigation, so a mistyped link still has a
+/// way back; an `/api` path is the same JSON refusal every other API error
+/// uses, because a tool reading the API cannot read an HTML page.
+pub async fn not_found(OriginalUri(uri): OriginalUri) -> Response {
+    let path = uri.path();
+    if path == "/api" || path.starts_with("/api/") {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(json!({
+                "error": "not_found",
+                "message": format!("no API route is named {path}"),
+            })),
+        )
+            .into_response();
+    }
+    let body = format!(
+        r#"<div class="wrap">
+  <section>
+    <p class="kicker">404</p>
+    <h1>Page not found</h1>
+    <p class="lede">No page is named <code class="mono">{}</code>.</p>
+    <div class="actions">
+      <a class="primary" href="/">Home</a>
+      <a class="quiet" href="/download">Download</a>
+    </div>
+  </section>
+</div>"#,
+        escape_html(path)
+    );
+    (StatusCode::NOT_FOUND, html(page("Page not found — Nebula", "", &body))).into_response()
 }
 
 pub async fn home() -> Html<String> {

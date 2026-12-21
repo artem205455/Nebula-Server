@@ -50,6 +50,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/stats", get(stats))
         .route("/installer/stable/installer-info.json", get(installer_info))
         .route("/{component}/stable/{asset}", get(distribution))
+        .fallback(site::not_found)
         .with_state(state)
 }
 
