@@ -493,7 +493,7 @@ async fn website_pages_and_styles_are_served() {
     assert!(header_str(&headers, CONTENT_TYPE.as_str()).starts_with("text/html"));
     let html = String::from_utf8(body).unwrap();
     assert!(html.contains("One installer."));
-    assert!(html.contains("versions/1.8.9-SteinLoader/nebula/NebulaClient.steinmod"));
+    assert!(html.contains("versions/1.8.9-SteinLoader/nebula/NebulaClient.jar"));
     assert!(html.contains("Stein Loader"));
     assert!(html.contains("href=\"/download\""));
 

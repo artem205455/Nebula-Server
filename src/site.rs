@@ -259,7 +259,7 @@ pub async fn home() -> Html<String> {
   <section class="manifest-strip" aria-label="Where Nebula puts its files">
     <div>
       <h2>Embedded in the runtime</h2>
-      <p><code class="path">versions/1.8.9-SteinLoader/nebula/NebulaClient.steinmod</code> is the embedded client an update replaces. Nothing is written to <code class="mono">mods/</code>.</p>
+      <p><code class="path">versions/1.8.9-SteinLoader/nebula/NebulaClient.jar</code> is the embedded client an update replaces. Nothing is written to <code class="mono">mods/</code>.</p>
     </div>
     <div>
       <h2>The Stein version</h2>
@@ -389,10 +389,10 @@ curl -I https://installer.nebula.xyz.ci/client/stable/NebulaClient.steinmod</pre
   </section>
   <section class="section">
     <h2>The launcher's record</h2>
-    <p><code class="mono">Nebula.Launcher</code> writes what it installed to <code class="mono">&lt;gamedir&gt;/.nebula/client.json</code>. The client reads it to compare its own file with the installation. A client update replaces <code class="mono">versions/1.8.9-SteinLoader/nebula/NebulaClient.steinmod</code>, its <code class="mono">boot/</code> and this record, and nothing else; <code class="mono">mods/</code> belongs to you.</p>
+    <p><code class="mono">Nebula.Launcher</code> writes what it installed to <code class="mono">&lt;gamedir&gt;/.nebula/client.json</code>. The client reads it to compare its own file with the installation. A client update replaces <code class="mono">versions/1.8.9-SteinLoader/nebula/NebulaClient.jar</code>, its <code class="mono">boot/</code> and this record, and nothing else; <code class="mono">mods/</code> belongs to you.</p>
     <pre>versions/1.8.9-SteinLoader/1.8.9-SteinLoader.json   Stein version profile
 versions/1.8.9-SteinLoader/1.8.9-SteinLoader.jar    patched Minecraft 1.8.9
-versions/1.8.9-SteinLoader/nebula/NebulaClient.steinmod   embedded Nebula Client
+versions/1.8.9-SteinLoader/nebula/NebulaClient.jar   embedded Nebula Client
 versions/1.8.9-SteinLoader/nebula/boot/                  its Stein Loader boot
 versions/1.8.9-SteinLoader/runtime/                  Java 25, kept with the version
 libraries/dev/xavier/stein/                           Stein Bridge and Stein Loader
