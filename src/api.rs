@@ -401,7 +401,7 @@ mod tests {
         );
         assert_eq!(parse_checksum("not a digest\n"), None);
         assert_eq!(parse_checksum(""), None);
-        assert_eq!(parse_checksum(&format!("{}0\n", "a".repeat(63))), None);
+        assert_eq!(parse_checksum(&format!("{}g\n", "a".repeat(63))), None);
     }
 
     #[test]

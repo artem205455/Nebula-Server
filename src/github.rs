@@ -45,6 +45,8 @@ impl GitHub {
     pub fn new(api_base: String, token: Option<String>) -> Self {
         let http = reqwest::Client::builder()
             .user_agent(format!("nebula-server/{}", env!("CARGO_PKG_VERSION")))
+            .no_proxy()
+            .connect_timeout(std::time::Duration::from_secs(10))
             .build()
             .expect("the HTTP client can be built");
         Self {
