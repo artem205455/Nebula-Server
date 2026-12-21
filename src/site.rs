@@ -250,20 +250,20 @@ pub async fn home() -> Html<String> {
         </li>
         <li>
           <span class="count">03</span>
-          <strong>Launcher installs Nebula Client</strong>
-          <span class="chain-copy">The published <code class="mono">NebulaClient.steinmod</code> goes into <code class="mono">mods/</code>, and the game starts on <code class="mono">dev.xavier.stein.bridge.launch.Main</code>.</span>
+          <strong>Launcher embeds Nebula Client</strong>
+          <span class="chain-copy">The published <code class="mono">NebulaClient.steinmod</code> is installed inside the Stein version at <code class="mono">versions/1.8.9-SteinLoader/nebula/</code>, not in <code class="mono">mods/</code>. Its Stein Loader boot is extracted ahead of <code class="mono">steinloader.jar</code>, so the client is a built-in mod, and the game starts on <code class="mono">dev.xavier.stein.bridge.launch.Main</code>.</span>
         </li>
       </ol>
     </div>
   </section>
   <section class="manifest-strip" aria-label="Where Nebula puts its files">
     <div>
-      <h2>Your mods folder</h2>
-      <p><code class="path">mods/NebulaClient.steinmod</code> is the only file an update replaces. Every other mod belongs to you.</p>
+      <h2>Embedded in the runtime</h2>
+      <p><code class="path">versions/1.8.9-SteinLoader/nebula/NebulaClient.steinmod</code> is the embedded client an update replaces. Nothing is written to <code class="mono">mods/</code>.</p>
     </div>
     <div>
       <h2>The Stein version</h2>
-      <p><code class="path">versions/1.8.9-SteinLoader/</code> holds the patched game, its profile and Java 25. It never lives in <code class="mono">mods/</code>.</p>
+      <p><code class="path">versions/1.8.9-SteinLoader/</code> holds the patched game, its profile, Java 25, Nebula Client and its extracted Stein Loader boot. Every mod in <code class="mono">mods/</code> belongs to you.</p>
     </div>
     <div>
       <h2>Your worlds</h2>
@@ -307,9 +307,9 @@ pub async fn download() -> Html<String> {
       <div class="row">
         <div>
           <span class="name">Nebula Client</span>
-          <p class="meta">Stein Loader mod for Minecraft 1.8.9. Installed by the launcher.</p>
+          <p class="meta">Stein Loader mod for Minecraft 1.8.9. Installed by the launcher inside the Stein runtime.</p>
         </div>
-        <p><code class="mono">NebulaClient.steinmod</code> is installed as it is. Its signed manifest carries the SHA-256.</p>
+        <p><code class="mono">NebulaClient.steinmod</code> is embedded in <code class="mono">versions/1.8.9-SteinLoader/nebula/</code> by the launcher. Its signed manifest carries the SHA-256.</p>
         <div class="row-actions">
           <a class="primary" href="/client/stable/NebulaClient.steinmod">Download mod</a>
           <a class="button" href="/client/stable/client-manifest.json">Signed manifest</a>
@@ -389,9 +389,11 @@ curl -I https://installer.nebula.xyz.ci/client/stable/NebulaClient.steinmod</pre
   </section>
   <section class="section">
     <h2>The launcher's record</h2>
-    <p><code class="mono">Nebula.Launcher</code> writes what it installed to <code class="mono">&lt;gamedir&gt;/.nebula/client.json</code>. The client reads it to compare its own file with the installation. A client update replaces <code class="mono">mods/NebulaClient.steinmod</code> and this record, and nothing else.</p>
+    <p><code class="mono">Nebula.Launcher</code> writes what it installed to <code class="mono">&lt;gamedir&gt;/.nebula/client.json</code>. The client reads it to compare its own file with the installation. A client update replaces <code class="mono">versions/1.8.9-SteinLoader/nebula/NebulaClient.steinmod</code>, its <code class="mono">boot/</code> and this record, and nothing else; <code class="mono">mods/</code> belongs to you.</p>
     <pre>versions/1.8.9-SteinLoader/1.8.9-SteinLoader.json   Stein version profile
 versions/1.8.9-SteinLoader/1.8.9-SteinLoader.jar    patched Minecraft 1.8.9
+versions/1.8.9-SteinLoader/nebula/NebulaClient.steinmod   embedded Nebula Client
+versions/1.8.9-SteinLoader/nebula/boot/                  its Stein Loader boot
 versions/1.8.9-SteinLoader/runtime/                  Java 25, kept with the version
 libraries/dev/xavier/stein/                           Stein Bridge and Stein Loader
 libraries/                                            LWJGL 3 and the game's libraries
